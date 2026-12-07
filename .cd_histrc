@@ -158,12 +158,13 @@ cd-hist-reorder() {
 # Change to previous directory in cd history with Alt-, (alt-comma)
 cd-hist-prev() {
     ((${#cd_hist[@]} > 1)) || return
-    local target offset=1 wrap=0
+    local target offset=1 wrap=0 reorder=0
 
     # If command line only contains a single number, use it as relative offset
     if [[ $READLINE_LINE =~ ^[0-9]+$ ]]; then
         if ((READLINE_LINE <= cd_hist_current)); then
             offset="$READLINE_LINE"
+            reorder=1
         else
             READLINE_LINE=''
             return 1
@@ -193,7 +194,7 @@ cd-hist-prev() {
         ((++offset))
     done
 
-    ((offset > 1)) && cd-hist-reorder
+    ((reorder)) && cd-hist-reorder
 }
 bind -m vi-command -x '"\e<": cd-hist-prev'
 bind -m vi-insert  -x '"\e<": cd-hist-prev'
@@ -203,12 +204,13 @@ bind -m vi-insert     '"\e,": "\e<\C-m\e\""'
 # Change to next directory in cd history with Alt-. (alt-dot)
 cd-hist-next() {
     ((${#cd_hist[@]} > 1)) || return
-    local target offset=1 wrap=0
+    local target offset=1 wrap=0 reorder=0
 
     # If command line only contains a single number, use it as offset
     if [[ $READLINE_LINE =~ ^[0-9]+$ ]]; then
         if ((READLINE_LINE < ${#cd_hist[@]} - cd_hist_current)); then
             offset="$READLINE_LINE"
+            reorder=1
         else
             READLINE_LINE=''
             return 1
@@ -237,7 +239,7 @@ cd-hist-next() {
         ((++offset))
     done
 
-    ((offset > 1)) && cd-hist-reorder
+    ((reorder)) && cd-hist-reorder
 }
 bind -m vi-command -x '"\e>": cd-hist-next'
 bind -m vi-insert  -x '"\e>": cd-hist-next'
