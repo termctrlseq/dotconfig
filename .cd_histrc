@@ -131,6 +131,30 @@ renew-line() {
 bind -m vi-command -x '"\e\"": renew-line'
 bind -m vi-insert  -x '"\e\"": renew-line'
 
+# Move current history entry to the end of the list
+cd-hist-reorder() {
+    local i current_dir
+    local -a tmp
+
+    current_dir="${cd_hist[cd_hist_current]}"
+
+    # Nothing to do if already at the end
+    ((cd_hist_current == ${#cd_hist[@]} - 1)) && return
+
+    for ((i = 0; i < ${#cd_hist[@]}; i++)); do
+        ((i == cd_hist_current)) || tmp+=("${cd_hist[i]}")
+    done
+
+    tmp+=("$current_dir")
+    cd_hist=("${tmp[@]}")
+
+    # Update current index
+    ((cd_hist_current = ${#cd_hist[@]} - 1))
+
+    # Synchronize session history
+    [[ -w "$CD_HIST_TMP" ]] && printf '%s\n' "${cd_hist[@]}" > "$CD_HIST_TMP"
+}
+
 # Change to previous directory in cd history with Alt-, (alt-comma)
 cd-hist-prev() {
     ((${#cd_hist[@]} > 1)) || return
@@ -168,6 +192,8 @@ cd-hist-prev() {
 
         ((++offset))
     done
+
+    ((offset > 1)) && cd-hist-reorder
 }
 bind -m vi-command -x '"\e<": cd-hist-prev'
 bind -m vi-insert  -x '"\e<": cd-hist-prev'
@@ -210,6 +236,8 @@ cd-hist-next() {
 
         ((++offset))
     done
+
+    ((offset > 1)) && cd-hist-reorder
 }
 bind -m vi-command -x '"\e>": cd-hist-next'
 bind -m vi-insert  -x '"\e>": cd-hist-next'
