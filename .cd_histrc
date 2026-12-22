@@ -26,6 +26,8 @@ SAVED_READLINE_LINE=
 SAVED_READLINE_POINT=
 
 cd_hist=(
+    "${HOME}/code/ploopy"
+    "${HOME}/code/sofle"
     "${HOME}/.config/qtile"
     "${HOME}/.config/vim"
     "${HOME}/code"
